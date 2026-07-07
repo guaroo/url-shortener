@@ -1,0 +1,31 @@
+services:
+  url-shortener:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+        - POSTGRES_URL=jdbc:postgresql://db:5432/url-shortener
+        - POSTGRES_USER=postgres
+        - POSTGRES_PASSWORD=postgres  
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    volumes:
+      - url-shortener-db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=url-shortener
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      retries: 5
+
+volumes:
+  url-shortener-db-data:
